@@ -2,7 +2,7 @@
 
 Este proyecto consume [JSONPlaceholder](https://jsonplaceholder.typicode.com), una API pública de prueba. Permite practicar solicitudes HTTP con distintos grupos de datos.
 
-> **Estado del proyecto:** los flujos CRUD de los seis recursos están implementados.
+> **Estado del proyecto:** el flujo CRUD de `posts` está implementado como ejemplo. Los demás grupos aparecen en el menú, pero sus operaciones deben ser desarrolladas por los estudiantes.
 
 ---
 
@@ -29,9 +29,7 @@ El menú principal permite seleccionar uno de estos grupos:
 5. `todos`
 6. `users`
 
-La opción `7` cierra la aplicación.
-
-Cada grupo tiene un submenú con GET de todos, GET por ID, POST, PUT y DELETE.
+Solo `posts` tiene un submenú operativo. Para los otros grupos, el programa indica que su implementación queda a cargo de los estudiantes.
 
 <div style="page-break-after: always;"></div>
 
@@ -56,10 +54,9 @@ El código de referencia está organizado así:
 | --- | --- |
 | `auxiliares/urls.py` | Define las URLs de los recursos de la API. |
 | `auxiliares/menus.py` | Define las opciones numéricas del menú principal. |
-| `presentación/menu_api.py` | Muestra el menú principal y conecta los submenús. |
-| `presentación/presentacion_*.py` | Solicita los campos propios de cada recurso y presenta los resultados. |
-| `negocio/negocio_*.py` | Define las operaciones HTTP para cada recurso. |
-| `negocio/negocio_recursos.py` | Comparte el envío de solicitudes y la comprobación de respuestas 2xx. |
+| `presentación/menu_api.py` | Muestra el menú principal y el submenú de `posts`. |
+| `presentación/presentacion_posts.py` | Solicita datos al usuario y presenta los resultados. |
+| `negocio/negocio_posts.py` | Envía las solicitudes HTTP y procesa sus respuestas. |
 | `main.py` | Inicia la aplicación. |
 
 ### Datos de una publicación
@@ -90,9 +87,9 @@ Por ejemplo, GET y PUT suelen responder `200`, mientras que POST suele responder
 
 ---
 
-## Recursos implementados
+## Recursos que UDs deben implementar
 
-Cada grupo cuenta con GET para consultar todos los objetos, GET por ID, POST, PUT y DELETE. Se utilizan los campos propios de cada recurso.
+Cada grupo debe contar con un flujo equivalente al de `posts`: GET para consultar todos los objetos, GET por ID para consultar uno, POST para crear, PUT para actualizar y DELETE para eliminar. Usen la URL correspondiente de `auxiliares/urls.py` y ajusten los datos solicitados y mostrados al formato de cada recurso.
 
 | Grupo | URL | Campos principales |
 | --- | --- | --- |
@@ -104,11 +101,17 @@ Cada grupo cuenta con GET para consultar todos los objetos, GET por ID, POST, PU
 
 En `users`, los campos `address` y `company` contienen objetos anidados. En `todos`, `completed` es un valor booleano. Consideren estas diferencias al construir las solicitudes y al mostrar los resultados.
 
-### Consideraciones de los datos
+### Pasos sugeridos
 
-En `users`, las entradas `address` y `company` se solicitan como objetos con sus subcampos. En `todos`, `completed` se solicita como sí/no y se envía como booleano. Los IDs se validan antes de enviar solicitudes; los campos de texto vacíos, los correos y las URLs también se revisan donde corresponde. El `id` lo asigna la API y no se solicita al crear un objeto. Cualquier código HTTP 2xx se considera exitoso.
+1. **Revisar el recurso:** confirmar la URL y los campos de su grupo en la tabla y en la respuesta GET de JSONPlaceholder.
+2. **Implementar la capa de negocio:** crear un módulo, por ejemplo `negocio/negocio_comments.py`, con funciones para GET de todos, GET por ID, POST, PUT y DELETE. Usar `requests` y validar las respuestas con el rango 2xx.
+3. **Implementar la presentación:** crear el módulo correspondiente, por ejemplo `presentación/presentacion_comments.py`. Solicitar los campos requeridos, validar los IDs y mostrar las respuestas de las consultas generales y por ID.
+4. **Agregar el submenú:** crear opciones GET (todos), GET por ID, POST, PUT y DELETE en `presentación/menu_api.py`, siguiendo el patrón de `menu_posts`.
+5. **Conectar el grupo:** hacer que el menú principal abra el submenú correspondiente al grupo implementado.
+6. **Exportar las funciones necesarias:** actualizar `negocio/__init__.py` y `presentación/__init__.py` si el proyecto las importa desde esos paquetes.
+7. **Probar el flujo:** verificar GET, POST, PUT y DELETE, incluyendo entradas inválidas y códigos HTTP de éxito o error.
 
-JSONPlaceholder simula POST, PUT y DELETE: sus respuestas no representan cambios permanentes en el servidor.
+No dupliquen sin cambios las columnas, campos ni mensajes de `posts`: cada recurso tiene una estructura distinta.
 
 <div style="page-break-after: always;"></div>
 
