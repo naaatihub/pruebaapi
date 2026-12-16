@@ -1,28 +1,33 @@
-# Proyecto: API JSONPlaceholder
+# Consumo de API REST con Python: JSONPlaceholder
+Natalia Sandoval IEIN2C2
+Aplicación de consola en Python que consume [JSONPlaceholder](https://jsonplaceholder.typicode.com), una API pública pensada para pruebas. Permite consultar, crear, modificar y eliminar datos de seis recursos distintos mediante solicitudes HTTP.
 
-**Estudiante:** Simón Macías — IEI-N2-C2
-
-Este proyecto consume [JSONPlaceholder](https://jsonplaceholder.typicode.com), una API pública de prueba. Permite practicar solicitudes HTTP con distintos grupos de datos.
-
-> **Estado del proyecto:** el flujo CRUD de `posts` está implementado como ejemplo. Los demás grupos aparecen en el menú, pero sus operaciones deben ser desarrolladas por los estudiantes.
+> **Importante:** JSONPlaceholder es una API de demostración. Las operaciones POST, PUT y DELETE devuelven una respuesta simulada, pero los cambios **no se guardan** en el servidor.
 
 ---
 
-## Ejecutar la aplicación
+## Requisitos e instalación
 
-Se requiere Python y las dependencias `requests` y `prettytable`. Si no están instaladas en el intérprete seleccionado, instalar con:
+- Python 3.8 o superior
+- Librerías `requests` y `prettytable`
+
+Instalar las dependencias:
 
 ```bash
 python -m pip install requests prettytable
 ```
 
-Iniciar la aplicación desde la carpeta del proyecto:
+Ejecutar el programa desde la carpeta raíz del proyecto:
 
 ```bash
 python main.py
 ```
 
-El menú principal permite seleccionar uno de estos grupos:
+---
+
+## Menú principal
+
+Al iniciar, la aplicación muestra un menú con los recursos disponibles:
 
 1. `posts`
 2. `comments`
@@ -30,108 +35,122 @@ El menú principal permite seleccionar uno de estos grupos:
 4. `photos`
 5. `todos`
 6. `users`
+7. Salir
 
-Solo `posts` tiene un submenú operativo. Para los otros grupos, el programa indica que su implementación queda a cargo de los estudiantes.
-
-<div style="page-break-after: always;"></div>
+Cada recurso abre su propio submenú con las mismas operaciones básicas (CRUD).
 
 ---
 
-## Ejemplo implementado: `posts`
+## Operaciones disponibles
 
-Al seleccionar `posts`, se muestran las operaciones:
-
-| Opción | Método HTTP | Operación |
+| Opción | Método HTTP | Descripción |
 | --- | --- | --- |
-| 1 | GET | Consulta y muestra todas las publicaciones. |
-| 2 | GET | Solicita un ID entre 1 y 100 y muestra esa publicación. |
-| 3 | POST | Solicita los datos y crea una publicación de prueba. |
-| 4 | PUT | Solicita los datos y actualiza una publicación de prueba. El ID ingresado debe estar entre 1 y 100. |
-| 5 | DELETE | Solicita el ID y elimina una publicación de prueba. |
-| 6 | — | Sale del submenú. |
+| 1 | GET | Lista todos los registros del recurso. |
+| 2 | GET | Pide un ID y muestra únicamente ese registro. |
+| 3 | POST | Pide los datos y crea un registro nuevo. |
+| 4 | PUT | Pide un ID y los datos nuevos para actualizar un registro. |
+| 5 | DELETE | Pide un ID y elimina el registro. |
+| 6 | — | Vuelve al menú principal. |
 
-El código de referencia está organizado así:
+---
 
-| Archivo | Responsabilidad |
+## Estructura del proyecto
+
+El código está dividido en capas para separar la interacción con el usuario de la lógica que se comunica con la API.
+
+```text
+proyecto/
+├── main.py
+├── auxiliares/
+│   ├── urls.py
+│   └── menus.py
+├── negocio/
+│   ├── __init__.py
+│   └── negocio_<recurso>.py
+└── presentación/
+    ├── __init__.py
+    ├── menu_api.py
+    └── presentacion_<recurso>.py
+```
+
+| Archivo o carpeta | Responsabilidad |
 | --- | --- |
-| `auxiliares/urls.py` | Define las URLs de los recursos de la API. |
-| `auxiliares/menus.py` | Define las opciones numéricas del menú principal. |
-| `presentación/menu_api.py` | Muestra el menú principal y el submenú de `posts`. |
-| `presentación/presentacion_posts.py` | Solicita datos al usuario y presenta los resultados. |
-| `negocio/negocio_posts.py` | Envía las solicitudes HTTP y procesa sus respuestas. |
-| `main.py` | Inicia la aplicación. |
+| `main.py` | Punto de entrada de la aplicación. |
+| `auxiliares/urls.py` | Guarda las URLs base de cada recurso. |
+| `auxiliares/menus.py` | Define las opciones numéricas de los menús. |
+| `negocio/` | Envía las solicitudes HTTP con `requests` y procesa las respuestas. |
+| `presentación/` | Pide datos por consola, valida entradas y muestra resultados en tablas. |
+| `presentación/menu_api.py` | Controla el menú principal y los submenús de cada recurso. |
 
-### Datos de una publicación
+---
 
-El recurso `posts` usa estos campos:
+## Recursos y campos
+
+| Recurso | Endpoint | Campos |
+| --- | --- | --- |
+| `posts` | `/posts` | `userId`, `id`, `title`, `body` |
+| `comments` | `/comments` | `postId`, `id`, `name`, `email`, `body` |
+| `albums` | `/albums` | `userId`, `id`, `title` |
+| `photos` | `/photos` | `albumId`, `id`, `title`, `url`, `thumbnailUrl` |
+| `todos` | `/todos` | `userId`, `id`, `title`, `completed` |
+| `users` | `/users` | `id`, `name`, `username`, `email`, `address`, `phone`, `website`, `company` |
+
+Consideraciones por recurso:
+
+- En `todos`, el campo `completed` es booleano (`true` / `false`).
+- En `users`, `address` y `company` son objetos anidados, por lo que se muestran y se envían de forma distinta al resto de los campos.
+- Para consultar, actualizar o eliminar un registro se usa la ruta `/<recurso>/{id}`.
+
+Ejemplo de cuerpo JSON para crear un `todo`:
 
 ```json
 {
   "userId": 1,
-  "title": "Título de la publicación",
-  "body": "Contenido de la publicación"
+  "title": "Estudiar para la evaluación",
+  "completed": false
 }
 ```
 
-Al crear una publicación, JSONPlaceholder devuelve además un `id` de ejemplo. Para obtener una publicación por ID, actualizarla o eliminarla se usa la ruta `/posts/{id}`.
+---
 
-### Respuestas HTTP
+## Manejo de respuestas HTTP
 
-Una respuesta se considera exitosa si su código pertenece al rango 2xx:
+Una solicitud se considera exitosa cuando el código de estado está en el rango 2xx:
 
 ```python
 200 <= respuesta.status_code < 300
 ```
 
-Por ejemplo, GET y PUT suelen responder `200`, mientras que POST suele responder `201`. JSONPlaceholder es una API de demostración: POST, PUT y DELETE devuelven respuestas de ejemplo, pero los cambios no quedan guardados permanentemente.
+Códigos habituales:
 
-<div style="page-break-after: always;"></div>
-
----
-
-## Recursos que UDs deben implementar
-
-Cada grupo debe contar con un flujo equivalente al de `posts`: GET para consultar todos los objetos, GET por ID para consultar uno, POST para crear, PUT para actualizar y DELETE para eliminar. Usen la URL correspondiente de `auxiliares/urls.py` y ajusten los datos solicitados y mostrados al formato de cada recurso.
-
-| Grupo | URL | Campos principales |
+| Código | Significado | Operación típica |
 | --- | --- | --- |
-| `comments` | [`/comments`](https://jsonplaceholder.typicode.com/comments) | `postId`, `id`, `name`, `email`, `body` |
-| `albums` | [`/albums`](https://jsonplaceholder.typicode.com/albums) | `userId`, `id`, `title` |
-| `photos` | [`/photos`](https://jsonplaceholder.typicode.com/photos) | `albumId`, `id`, `title`, `url`, `thumbnailUrl` |
-| `todos` | [`/todos`](https://jsonplaceholder.typicode.com/todos) | `userId`, `id`, `title`, `completed` |
-| `users` | [`/users`](https://jsonplaceholder.typicode.com/users) | `id`, `name`, `username`, `email`, `address`, `phone`, `website`, `company` |
+| 200 | OK | GET, PUT, DELETE |
+| 201 | Created | POST |
+| 404 | Not Found | ID inexistente |
 
-En `users`, los campos `address` y `company` contienen objetos anidados. En `todos`, `completed` es un valor booleano. Consideren estas diferencias al construir las solicitudes y al mostrar los resultados.
-
-### Pasos sugeridos
-
-1. **Revisar el recurso:** confirmar la URL y los campos de su grupo en la tabla y en la respuesta GET de JSONPlaceholder.
-2. **Implementar la capa de negocio:** crear un módulo, por ejemplo `negocio/negocio_comments.py`, con funciones para GET de todos, GET por ID, POST, PUT y DELETE. Usar `requests` y validar las respuestas con el rango 2xx.
-3. **Implementar la presentación:** crear el módulo correspondiente, por ejemplo `presentación/presentacion_comments.py`. Solicitar los campos requeridos, validar los IDs y mostrar las respuestas de las consultas generales y por ID.
-4. **Agregar el submenú:** crear opciones GET (todos), GET por ID, POST, PUT y DELETE en `presentación/menu_api.py`, siguiendo el patrón de `menu_posts`.
-5. **Conectar el grupo:** hacer que el menú principal abra el submenú correspondiente al grupo implementado.
-6. **Exportar las funciones necesarias:** actualizar `negocio/__init__.py` y `presentación/__init__.py` si el proyecto las importa desde esos paquetes.
-7. **Probar el flujo:** verificar GET, POST, PUT y DELETE, incluyendo entradas inválidas y códigos HTTP de éxito o error.
-
-No dupliquen sin cambios las columnas, campos ni mensajes de `posts`: cada recurso tiene una estructura distinta.
-
-<div style="page-break-after: always;"></div>
+Si la API responde con un error o la conexión falla, el programa muestra un mensaje claro en lugar de cerrarse.
 
 ---
 
-## Lista de revisión
+## Validaciones
 
-Si desea hacer un checklist para revisar que todo esté funcionando OK, puede usar este ejemplo.
-
-- [ ] El grupo se puede seleccionar desde el menú principal.
-- [ ] El submenú ofrece GET, POST, PUT y DELETE.
-- [ ] GET muestra los campos propios del recurso.
-- [ ] GET por ID solicita un ID y muestra solo el objeto correspondiente.
-- [ ] POST envía un cuerpo JSON con los campos requeridos.
-- [ ] PUT y DELETE usan el ID del recurso en la URL.
-- [ ] Los IDs y demás entradas se validan antes de enviar la solicitud.
-- [ ] Se acepta cualquier respuesta HTTP 2xx como exitosa.
-- [ ] Los errores de la API se informan claramente.
-- [ ] Se considera que las modificaciones de JSONPlaceholder son simuladas y no persistentes.
+- Los IDs deben ser números enteros dentro del rango permitido por el recurso.
+- Los campos de texto no pueden quedar vacíos.
+- El campo `completed` solo acepta valores válidos (sí / no).
+- Las opciones de los menús se validan antes de ejecutar cualquier acción.
 
 ---
+
+## Lista de verificación
+
+- [ ] Todos los recursos se pueden elegir desde el menú principal.
+- [ ] Cada submenú ofrece GET, GET por ID, POST, PUT y DELETE.
+- [ ] GET muestra los campos propios de cada recurso.
+- [ ] GET por ID muestra solo el registro solicitado.
+- [ ] POST envía un JSON con los campos requeridos.
+- [ ] PUT y DELETE incluyen el ID en la URL.
+- [ ] Las entradas inválidas se rechazan antes de enviar la solicitud.
+- [ ] Cualquier código 2xx se interpreta como éxito.
+- [ ] Los errores de la API y de conexión se informan correctamente.
+- [ ] Se tiene presente que los cambios en JSONPlaceholder son simulados.
