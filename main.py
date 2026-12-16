@@ -1,5 +1,4 @@
-"""Punto de entrada de la aplicación JSONPlaceholder."""
+from presentación.menu_api import menu_principal
 
-from presentación import menu_principal
-
-menu_principal()
+if __name__ == "__main__":
+    menu_principal()
